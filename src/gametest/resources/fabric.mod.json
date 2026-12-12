@@ -1,0 +1,12 @@
+{
+    "schemaVersion": 1,
+    "id": "wayfarers-compat-gametest",
+    "name": "Wayfarer's Compat (Testing)",
+    "version": "1.0.0",
+    "environment": "*",
+    "entrypoints": {
+        "fabric-gametest": [
+            "dev.wayfarers.compat.test.WayfarersCompatTesting"
+        ]
+    }
+}

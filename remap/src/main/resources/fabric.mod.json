@@ -1,0 +1,21 @@
+{
+    "schemaVersion": 1,
+    "id": "wayfarers_remap",
+    "version": "${version}",
+    "name": "Wayfarer's Remap",
+    "description": "Library of Wayfarer's Compat: writes a copy of a NeoForge mod jar in which the Mojang names are replaced by Fabric's intermediary names. Does nothing by itself. Based on Kilt (LGPL-2.1).",
+    "authors": [
+        "Nytheria Team"
+    ],
+    "contact": {
+        "homepage": "https://github.com/navrelis/WayfarersCompat",
+        "sources": "https://github.com/navrelis/WayfarersCompat",
+        "issues": "https://github.com/navrelis/WayfarersCompat/issues"
+    },
+    "license": "LGPL-2.1-only",
+    "environment": "*",
+    "depends": {
+        "fabricloader": ">=0.19.3",
+        "minecraft": "1.21.1"
+    }
+}

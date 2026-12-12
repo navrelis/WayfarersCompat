@@ -1,0 +1,19 @@
+/*
+ * Changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12; see docs/CHANGES.md.
+ * Based on Kilt by KiltMC (https://github.com/KiltMC/Kilt). Licensed under the GNU LGPL 2.1.
+ */
+
+package dev.wayfarers.compat.injections.client.renderer;
+
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceProvider;
+
+import java.io.IOException;
+
+public interface ShaderInstanceInjection {
+    static ShaderInstance create(ResourceProvider resourceProvider, ResourceLocation resourceLocation, VertexFormat vertexFormat) throws IOException {
+        return new ShaderInstance(resourceProvider, resourceLocation.toString(), vertexFormat);
+    }
+}

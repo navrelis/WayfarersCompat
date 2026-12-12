@@ -1,0 +1,144 @@
+// TRACKED HASH: 9493f81a6485a3765611155c032cf421d0ceeaf2
+/*
+ * Changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12; see docs/CHANGES.md.
+ * Based on Kilt by KiltMC (https://github.com/KiltMC/Kilt). Licensed under the GNU LGPL 2.1.
+ */
+
+package dev.wayfarers.compat.injects.client.multiplayer;
+
+import dev.wayfarers.compat.hook.EventGate;
+import dev.wayfarers.compat.hook.Scope;
+import java.util.Collection;
+import java.util.function.Supplier;
+
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.neoforged.neoforge.client.model.data.ModelDataManager;
+import net.neoforged.neoforge.client.model.lighting.QuadLighter;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.extensions.ILevelExtension;
+import net.neoforged.neoforge.entity.PartEntity;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import dev.wayfarers.compat.injections.client.multiplayer.ClientLevelInjection;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.storage.WritableLevelData;
+
+@Mixin(ClientLevel.class)
+public abstract class ClientLevelInject extends Level implements ClientLevelInjection, ILevelExtension {
+    @Unique private final ModelDataManager modelDataManager = new ModelDataManager((ClientLevel) (Object) this);
+    @Unique private final Int2ObjectMap<PartEntity<?>> wayfarerscompat$partEntities = new Int2ObjectOpenHashMap<>();
+
+    protected ClientLevelInject(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, Supplier<ProfilerFiller> profiler, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
+        super(levelData, dimension, registryAccess, dimensionTypeRegistration, profiler, isClientSide, isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
+    }
+
+    @Shadow public abstract DimensionSpecialEffects effects();
+
+    @WrapWithCondition(method = "tickNonPassenger", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tick()V"))
+    public boolean wayfarerscompat$onlyTickIfCanUpdate(Entity entity) {
+        return !EventHooks.isEntityTickPreCanceled(entity);
+    }
+
+    @Inject(method = "tickNonPassenger", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tick()V", shift = At.Shift.AFTER))
+    private void wayfarerscompat$postEntityTickEvent(Entity entity, CallbackInfo ci) {
+        EventHooks.fireEntityTickPost(entity);
+    }
+
+    @Inject(at = @At("HEAD"), method = "addEntity", cancellable = true)
+    public void wayfarerscompat$runJoinLevelEvent(Entity entity, CallbackInfo ci) {
+        if (EventGate.has(EntityJoinLevelEvent.class) && NeoForge.EVENT_BUS.post(new EntityJoinLevelEvent(entity, (ClientLevel) (Object) this)).isCanceled())
+            ci.cancel();
+    }
+
+    @Mixin(targets = "net/minecraft/client/multiplayer/ClientLevel$EntityCallbacks")
+    public abstract static class EntityCallbacksInject {
+        @Shadow @Final private ClientLevel field_27735;
+
+        @Inject(method = "onTrackingStart(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
+        private void wayfarerscompat$addForgeMultipartEntitiesToLevel(Entity entity, CallbackInfo ci) {
+            if (Scope.isNeoObject(entity) && entity.isMultipartEntity() && entity.getParts() != null) {
+                for (PartEntity<?> part : entity.getParts()) {
+                    field_27735.wayfarerscompat$getPartEntitiesMap().put(part.getId(), part);
+                }
+            }
+        }
+
+        @Inject(method = "onTrackingEnd(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
+        private void wayfarerscompat$removeForgeMultipartEntitiesFromLevel(Entity entity, CallbackInfo ci) {
+            entity.onRemovedFromLevel();
+
+            if (Scope.isNeoObject(entity) && entity.isMultipartEntity() && entity.getParts() != null) {
+                for (PartEntity<?> part : entity.getParts()) {
+                    field_27735.wayfarerscompat$getPartEntitiesMap().remove(part.getId());
+                }
+            }
+        }
+    }
+
+    @Override
+    public Collection<PartEntity<?>> wayfarerscompat$getPartEntities() {
+        return this.wayfarerscompat$partEntities.values();
+    }
+
+    @Override
+    public ModelDataManager getModelDataManager() {
+        return modelDataManager;
+    }
+
+    @Unique
+    public float getShade(float normalX, float normalY, float normalZ, boolean shade) {
+        var constantAmbientLight = this.effects().constantAmbientLight();
+
+        if (!shade)
+            return constantAmbientLight ? 0.9F : 1F;
+
+        return QuadLighter.calculateShade(normalX, normalY, normalZ, constantAmbientLight);
+    }
+
+    @Override
+    public Int2ObjectMap<PartEntity<?>> wayfarerscompat$getPartEntitiesMap() {
+        return this.wayfarerscompat$partEntities;
+    }
+
+    // Variable day time code :,D
+    private float dayTimeFraction = 0.0f;
+    private float dayTimePerTick = -1.0f;
+
+    @Override
+    public void setDayTimeFraction(float dayTimeFraction) {
+        this.dayTimeFraction = dayTimeFraction;
+    }
+
+    @Override
+    public float getDayTimeFraction() {
+        return dayTimeFraction;
+    }
+
+    @Override
+    public float getDayTimePerTick() {
+        return dayTimePerTick;
+    }
+
+    @Override
+    public void setDayTimePerTick(float dayTimePerTick) {
+        this.dayTimePerTick = dayTimePerTick;
+    }
+}

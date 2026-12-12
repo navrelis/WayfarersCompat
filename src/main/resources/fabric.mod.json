@@ -1,0 +1,77 @@
+{
+    "schemaVersion": 1,
+    "id": "wayfarers_compat",
+    "version": "${version}",
+    "name": "Wayfarer's Compat",
+    "description": "A fork of Kilt that runs L_Ender's Cataclysm, Astral Dimension, Lionfish API and Curios (NeoForge 1.21.1) on Fabric. Other NeoForge mods are ignored. LGPL-2.1.",
+    "authors": [
+        "Nytheria Team"
+    ],
+    "contributors": [
+        "BluSpring",
+        "AlphaMode",
+        "Acuadragon100",
+        "Brickmaster1",
+        "Cartrigger",
+        "CephalonCosmic",
+        "embeddedt",
+        "ForestWolf99",
+        "ItsBlackGear",
+        "kallmetony",
+        "KorewaLidesu",
+        "ptk671",
+        "SettingDust",
+        "skyevg",
+        "SuperKnux"
+    ],
+    "contact": {
+        "homepage": "https://github.com/navrelis/WayfarersCompat",
+        "sources": "https://github.com/navrelis/WayfarersCompat",
+        "issues": "https://github.com/navrelis/WayfarersCompat/issues"
+    },
+    "provides": [
+        "kilt"
+    ],
+    "license": "LGPL-2.1-only",
+    "icon": "assets/wayfarers_compat/icon.png",
+    "environment": "*",
+    "entrypoints": {
+        "client": [
+            "dev.wayfarers.compat.client.WayfarersCompatClient"
+        ],
+        "main": [
+            "dev.wayfarers.compat.WayfarersCompat"
+        ],
+        "server": [
+            "dev.wayfarers.compat.server.dedicated.WayfarersCompatDedicatedServer"
+        ],
+        "mixinsquared": [
+            "dev.wayfarers.compat.loader.mixin.WayfarersCompatMixinCanceller"
+        ]
+    },
+    "mixins": [
+        "wayfarers_compat.mixins.json",
+        "wayfarers_compat_neo_injects.mixins.json",
+        "wayfarers_compat_neo_modifications.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=${loader_version}",
+        "fabric-api": ">=${fabric_version}",
+        "minecraft": "${minecraft_version}",
+        "fabric-language-kotlin": ">=${fabric_kotlin_version}",
+        "wayfarers_remap": "*"
+    },
+    "custom": {
+        "wayfarers_compat:access_transformer": [
+            "META-INF/accesstransformer.cfg"
+        ]
+    },
+    "breaks": {
+        "nytheria_compat": "*",
+        "quilt_loader": "*",
+        "async": "*",
+        "creativecore": "<2.12.33",
+        "embeddium": "*"
+    },
+    "accessWidener": "wayfarers_compat.classtweaker"
+}

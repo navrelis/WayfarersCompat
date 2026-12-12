@@ -1,0 +1,23 @@
+/*
+ * Changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12; see docs/CHANGES.md.
+ * Based on Kilt by KiltMC (https://github.com/KiltMC/Kilt). Licensed under the GNU LGPL 2.1.
+ */
+
+package dev.wayfarers.compat.injections.resources;
+
+import io.github.fabricators_of_create.porting_lib.extensions.common.ResourceLocationExtension;
+import dev.wayfarers.compat.processor.FabricInjectedInterface;
+
+import net.minecraft.resources.ResourceLocation;
+
+@FabricInjectedInterface(ResourceLocation.class)
+public interface ResourceLocationInjection extends ResourceLocationExtension {
+    private ResourceLocation self() { // Wayfarer's Compat: make private cuz otherwise things panic
+        return (ResourceLocation) this;
+    }
+
+    default int compareNamespaced(ResourceLocation o) {
+        var ret = self().getNamespace().compareTo(o.getNamespace());
+        return ret != 0 ? ret : self().getPath().compareTo(o.getPath());
+    }
+}

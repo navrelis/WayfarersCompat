@@ -1,0 +1,187 @@
+// TRACKED HASH: a6a92c5ed3c30e0c66da8293c5f764431f4fee0f
+/*
+ * Changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12; see docs/CHANGES.md.
+ * Based on Kilt by KiltMC (https://github.com/KiltMC/Kilt). Licensed under the GNU LGPL 2.1.
+ */
+
+package dev.wayfarers.compat.injects.client.resources.model;
+
+import com.bawnorton.mixinsquared.TargetHandler;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.MultiPartBakedModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.model.IDynamicBakedModel;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.MultipartModelData;
+import net.neoforged.neoforge.common.util.TriState;
+import org.apache.commons.lang3.tuple.Pair;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import dev.wayfarers.compat.helpers.BakedModelOverrides;
+import dev.wayfarers.compat.injections.client.resources.model.MultiPartBakedModelInjection;
+
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
+
+@Mixin(value = MultiPartBakedModel.class, priority = 1050)
+public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, MultiPartBakedModelInjection, BakedModelOverrides.Composite {
+    @Shadow @Final private Map<BlockState, BitSet> selectorCache;
+    @Shadow @Final private List<Pair<Predicate<BlockState>, BakedModel>> selectors;
+
+    @Shadow public abstract List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random);
+
+    @Unique private BakedModel defaultModel;
+
+    // Wayfarer's Compat: 0 = not resolved yet, 1 = no part has NeoForge block render types, 2 = a part has. The parts never
+    //  change after baking, so this is resolved once; racing threads resolve the same value.
+    @Unique private byte wayfarerscompat$neoBlockRenderTypes;
+
+    @Override
+    public boolean wayfarerscompat$hasNeoBlockRenderTypes() {
+        byte resolved = this.wayfarerscompat$neoBlockRenderTypes;
+
+        if (resolved == 0) {
+            resolved = 1;
+
+            for (Pair<Predicate<BlockState>, BakedModel> selector : this.selectors) {
+                if (BakedModelOverrides.hasNeoBlockRenderTypes(selector.getRight())) {
+                    resolved = 2;
+                    break;
+                }
+            }
+
+            this.wayfarerscompat$neoBlockRenderTypes = resolved;
+        }
+
+        return resolved == 2;
+    }
+
+    // Wayfarer's Compat: vanilla's useAmbientOcclusion() and the NeoForge one below both answer from the first part.
+    @Override
+    public BakedModel wayfarerscompat$getAmbientOcclusionDelegate() {
+        return this.defaultModel;
+    }
+
+    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lorg/apache/commons/lang3/tuple/Pair;getRight()Ljava/lang/Object;", remap = false))
+    private <L, R> R wayfarerscompat$setDefaultModel(Pair<L, R> instance, Operation<R> original) {
+        var model = original.call(instance);
+        this.defaultModel = (BakedModel) model;
+
+        return model;
+    }
+
+    @Override
+    public BitSet getSelectors(@Nullable BlockState state) {
+        BitSet bitSet = this.selectorCache.get(state);
+
+        if (bitSet == null) {
+            bitSet = new BitSet();
+
+            for(int i = 0; i < this.selectors.size(); ++i) {
+                Pair<Predicate<BlockState>, BakedModel> pair = this.selectors.get(i);
+                if (pair.getLeft().test(state)) {
+                    bitSet.set(i);
+                }
+            }
+
+            this.selectorCache.put(state, bitSet);
+        }
+
+        return bitSet;
+    }
+
+    // Wayfarer's Compat: how many threads are inside the NeoForge getQuads below. The wrappers read the two thread locals only while one is,
+    //  so vanilla and Sodium's own getQuads on a multipart model costs them nothing.
+    @Unique private static final AtomicInteger wayfarerscompat$neoCalls = new AtomicInteger();
+    @Unique private final ThreadLocal<RenderType> wayfarerscompat$renderType = ThreadLocal.withInitial(() -> null);
+    @Unique private final ThreadLocal<ModelData> wayfarerscompat$modelData = ThreadLocal.withInitial(() -> ModelData.EMPTY);
+
+    @Override
+    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource randomSource, ModelData modelData, @Nullable RenderType renderType) {
+        if (state == null)
+            return Collections.emptyList();
+
+        if (modelData == null)
+            modelData = ModelData.EMPTY;
+
+        wayfarerscompat$neoCalls.incrementAndGet();
+        wayfarerscompat$renderType.set(renderType);
+        wayfarerscompat$modelData.set(modelData);
+
+        var result = this.getQuads(state, direction, randomSource);
+
+        wayfarerscompat$modelData.remove();
+        wayfarerscompat$renderType.remove();
+        wayfarerscompat$neoCalls.decrementAndGet();
+
+        return result;
+    }
+
+    @Override
+    public boolean wayfarerscompat$inNeoQuads() {
+        return wayfarerscompat$neoCalls.get() != 0;
+    }
+
+    @Override
+    public RenderType wayfarerscompat$renderType() {
+        return this.wayfarerscompat$renderType.get();
+    }
+
+    @Override
+    public ModelData wayfarerscompat$modelData() {
+        return this.wayfarerscompat$modelData.get();
+    }
+
+    @Override
+    public TriState useAmbientOcclusion(BlockState state, ModelData modelData, RenderType renderType) {
+        return this.defaultModel.useAmbientOcclusion(state, modelData, renderType);
+    }
+
+    @Override
+    public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData modelData) {
+        return MultipartModelData.create(this.selectors, this.getSelectors(state), level, pos, state, modelData);
+    }
+
+    @Override
+    public TextureAtlasSprite getParticleIcon(@NotNull ModelData data) {
+        return this.defaultModel.getParticleIcon(data);
+    }
+
+    @Override
+    public BakedModel applyTransform(ItemDisplayContext transformType, PoseStack poseStack, boolean applyLeftHandTransform) {
+        return this.defaultModel.applyTransform(transformType, poseStack, applyLeftHandTransform);
+    }
+
+    @Override
+    public ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
+        var renderTypeSets = new LinkedList<ChunkRenderTypeSet>();
+        var selectors = this.getSelectors(state);
+
+        for (int i = 0; i < selectors.length(); i++) {
+            if (selectors.get(i))
+                renderTypeSets.add(this.selectors.get(i).getRight().getRenderTypes(state, rand, data));
+        }
+
+        return ChunkRenderTypeSet.union(renderTypeSets);
+    }
+}

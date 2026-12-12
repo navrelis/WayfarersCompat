@@ -1,0 +1,24 @@
+{
+    "schemaVersion": 1,
+    "id": "wayfarers_compat_fabric_compat",
+    "version": "${version}",
+    "name": "Wayfarer's Compat: Fabric Mods Compat",
+    "description": "A compatibility layer to add support between Wayfarer's Compat and other Fabric mods.",
+    "license": "LGPL-2.1-only",
+    "icon": "icon.png",
+    "environment": "*",
+    "mixins": [
+        "wayfarers_compat_fabric_compats.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=${loader_version}",
+        "minecraft": "${minecraft_version}",
+        "fabric-language-kotlin": ">=${fabric_kotlin_version}",
+        "wayfarers_compat": "*"
+    },
+    "custom": {
+        "modmenu": {
+            "parent": "wayfarers_compat"
+        }
+    }
+}
