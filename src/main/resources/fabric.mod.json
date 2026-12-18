@@ -21,7 +21,7 @@
         "KorewaLidesu",
         "ptk671",
         "SettingDust",
-        "skyevg",
+        "vgskye",
         "SuperKnux"
     ],
     "contact": {
@@ -59,7 +59,8 @@
         "fabric-api": ">=${fabric_version}",
         "minecraft": "${minecraft_version}",
         "fabric-language-kotlin": ">=${fabric_kotlin_version}",
-        "wayfarers_remap": "*"
+        "wayfarers_remap": "*",
+        "nytheriaquests": "*"
     },
     "custom": {
         "wayfarers_compat:access_transformer": [

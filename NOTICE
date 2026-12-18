@@ -37,12 +37,28 @@ reproduced above for Knit Loader (vendor/securejarhandler/LICENSE).
 
 Porting Lib and other bundled libraries
 ---------------------------------------
-Porting Lib (Fabricators of Create) and the other libraries bundled in the jar (MixinSquared,
-Team Reborn Energy, ModMenu Badges Lib, maven-artifact and the Maven libraries
-listed in build.gradle.kts) are used under their own licences; see the licence files in their own jars and source
+Porting Lib (Fabricators of Create) and the other libraries bundled in the jar (MixinSquared by Bawnorton,
+night-config by TheElectronWill (inside Porting Lib config), bus and mergetool by NeoForged, typetools by
+Jonathan Halterman, maven-artifact by the Apache Software Foundation) are used under their own licences; see the licence files in their own jars and source
 repositories. The nested Porting Lib module jars are modified: they are repacked without the MixinExtras copy they
 nest, their fabric.mod.json "jars" list is changed to match, and "depends" entries on modules that are not bundled are
 removed (stripPortingLibMixinExtras in build.gradle.kts; see docs/CHANGES.md). MixinExtras itself is not bundled; Fabric Loader provides it.
+
+ModLauncher
+-----------
+The cpw.mods.modlauncher classes of the jar follow the API of ModLauncher by cpw
+(https://github.com/McModLauncher/modlauncher) in the Kilt project's version; LambdaExceptionUtils.java is copied from
+it and is under the GNU LGPL version 3, as its header says.
+
+Iris
+----
+dev/wayfarers/compat/mixin/compat/iris/HumanoidArmorLayerMixin.java is copied from Iris by the Iris team
+(https://github.com/IrisShaders/Iris, GNU LGPL 3.0).
+
+Quilt Loader
+------------
+dev/wayfarers/compat/loader/remap/fixers/EnvironmentLambdaFixer.kt is modified from LambdaStripCalculator of Quilt
+Loader by the Quilt project (https://github.com/QuiltMC/quilt-loader, Apache License 2.0).
 
 CursedMixinExtensions
 ---------------------

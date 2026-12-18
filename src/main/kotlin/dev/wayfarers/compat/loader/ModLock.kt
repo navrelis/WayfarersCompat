@@ -32,6 +32,11 @@ object ModLock {
         if ("astral_dimension" !in modIds || geckoLibLoaded) null
         else "Astral Dimension needs GeckoLib for Fabric. Put the Fabric version of GeckoLib for Minecraft 1.21.1 into the mods folder; the NeoForge version is not used."
 
+    /** The reason to stop a client without Wayfarers Welcome, else null. Not in "depends": Fabric Loader would ask a server for that client-only mod too. */
+    fun missingWelcomeText(client: Boolean, welcomeLoaded: Boolean): String? =
+        if (!client || welcomeLoaded) null
+        else "Wayfarer's Compat needs the mod Wayfarers Welcome (wayfarerswelcome). Put its jar into the mods folder."
+
     fun brokenText(jar: String): String =
         "$jar: META-INF/neoforge.mods.toml is broken, no supported mod in it, so it is not loaded."
 

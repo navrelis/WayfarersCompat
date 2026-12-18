@@ -51,4 +51,11 @@ public class ModLockTest {
     void aJarWithSeveralModsIsLoadedWhenOneIsSupported() {
         assertTrue(ModLock.INSTANCE.isSupported(List.of("extra_mod", "curios")));
     }
+
+    @Test
+    void onlyAClientNeedsWayfarersWelcome() {
+        assertTrue(ModLock.INSTANCE.missingWelcomeText(true, false).contains("wayfarerswelcome"));
+        assertNull(ModLock.INSTANCE.missingWelcomeText(true, true));
+        assertNull(ModLock.INSTANCE.missingWelcomeText(false, false));
+    }
 }

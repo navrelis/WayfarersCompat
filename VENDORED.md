@@ -26,6 +26,9 @@ everything that built on it (`JarContentsBuilder`, the `JarMetadata` classes, `N
 removed: a `SecureJar` is one archive or folder, read through the JDK's zip file system. No `sun.misc.Unsafe` and no
 `IMPL_LOOKUP` is used.
 
+`src/main/java/cpw/mods/modlauncher/` and `src/main/kotlin/cpw/mods/modlauncher/` hold the part of the ModLauncher API
+(McModLauncher) that FML needs, taken over from Kilt; see `NOTICE`.
+
 ## What was kept
 
 - `forge/`: `src/` (`main` and `generated`), `LICENSE.txt`, `CREDITS.txt`, `README-LICENSE.md`.

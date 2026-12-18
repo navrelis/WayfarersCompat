@@ -11,7 +11,7 @@ These files came from upstream and were changed by the Wayfarer's Compat project
 - `loader/fabric/src/main/resources/fabric.mod.json` - changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12
 - `src/gametest/resources/fabric.mod.json` - changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12
 - `src/main/resources/assets/wayfarers_compat/icon.png` - changed by the Wayfarer's Compat project between 2026-09-30 and 2026-12-12
-- `src/main/resources/fabric.mod.json` - changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12
+- `src/main/resources/fabric.mod.json` - changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-18
 - `src/main/resources/wayfarers_compat.at-covered.txt` - changed by the Wayfarer's Compat project on 2026-12-12
 - `src/main/resources/wayfarers_compat.mixins.json` - changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12
 - `src/main/resources/wayfarers_compat_neo_injects.mixins.json` - changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12

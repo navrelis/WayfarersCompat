@@ -1,5 +1,5 @@
 /*
- * Changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12; see docs/CHANGES.md.
+ * Changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-18; see docs/CHANGES.md.
  * Based on Kilt by KiltMC (https://github.com/KiltMC/Kilt). Licensed under the GNU LGPL 2.1.
  */
 
@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.stream.consumeAsFlow
 import kotlinx.coroutines.withContext
+import net.fabricmc.api.EnvType
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.metadata.ModOrigin
 import xyz.bluspring.knit.loader.fabric.FabricModCode
@@ -414,7 +415,8 @@ class WayfarersCompatLoader : KnitModLoader<NeoForgeMod>(WayfarersCompat.MOD_ID,
     override fun checkDefinitions(definitions: Collection<ModDefinition>) {
         val ids = definitions.map { it.id }
         val message = (if (WayfarersCompatFlags.ALLOW_MISSING_MODS) null else ModLock.missingModsText(ids))
-            ?: ModLock.missingGeckoLibText(ids, FabricLoader.getInstance().isModLoaded("geckolib")) ?: return
+            ?: ModLock.missingGeckoLibText(ids, FabricLoader.getInstance().isModLoaded("geckolib"))
+            ?: ModLock.missingWelcomeText(FabricLoader.getInstance().environmentType == EnvType.CLIENT, FabricLoader.getInstance().isModLoaded("wayfarerswelcome")) ?: return
         KnitLoader.instance.displayError(message, IllegalStateException(message))
     }
 

@@ -10,6 +10,18 @@ the upstream project and licence it is based on. An existing licence header in a
 directly after it. The script `tools/licence/add-change-notices.py` (Python 3, run from the repository root) finds the
 modified files with git and refreshes these notices; `--check` only reports files whose notice is missing or out of date.
 
+## Wayfarer's Compat 1.0.1
+
+2026-12-18.
+
+- Wayfarer's Compat now requires Nytheria Quests (`nytheriaquests`) and, on a client, Wayfarer's Welcome
+  (`wayfarerswelcome`), in any version. It is meant to run as part of the Nytheria setup. Nytheria Quests is a
+  `depends` entry of `fabric.mod.json`; Wayfarer's Welcome is checked at start on the client only, because a `depends`
+  entry would also make a dedicated server ask for that client mod.
+- Credits corrected: `NOTICE` no longer names Team Reborn Energy and ModMenu Badges Lib (not in the jar) and now names
+  ModLauncher, Iris and Quilt Loader, whose code the jar contains. A contributor handle in `fabric.mod.json` is
+  corrected (vgskye).
+
 ## Wayfarer's Compat 1.0.0
 
 New name and identity, made from Nytheria Compat 1.0.10:

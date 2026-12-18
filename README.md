@@ -1,4 +1,4 @@
-<!-- Changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-12; see docs/CHANGES.md. -->
+<!-- Changed by the Wayfarer's Compat project between 2026-09-29 and 2026-12-18; see docs/CHANGES.md. -->
 <!-- Based on Kilt by KiltMC (https://github.com/KiltMC/Kilt). Licensed under the GNU LGPL 2.1. -->
 
 # Wayfarer's Compat
@@ -10,10 +10,15 @@ not to Kilt and not to the authors of the four mods.
 Wayfarer's Compat is a Fabric mod for Minecraft 1.21.1. It runs four NeoForge mods on Fabric.
 
 It accepts them in any version. A version that was not tested gets one warning in the log and is loaded. Every other
-NeoForge mod is ignored and not loaded. No other mod or modpack is needed besides the requirements below.
+NeoForge mod is ignored and not loaded.
 
-**The four mods are not included.** Download their NeoForge 1.21.1 jars yourself, unchanged, from their authors' pages
-(linked above), and respect each mod's licence and the wishes of its author. Nothing of them is in this jar, and this mod
+Wayfarer's Compat is part of the Nytheria setup: it also requires the two Nytheria mods
+[Nytheria Quests](https://www.curseforge.com/minecraft/mc-mods/nytheria-quests) and
+[Wayfarer's Welcome](https://www.curseforge.com/minecraft/mc-mods/wayfarers-welcome), in any version. The game does not
+start without them (Wayfarer's Welcome is a client mod, so a dedicated server starts without it).
+
+**The four mods are not included.** Download their NeoForge 1.21.1 jars yourself, unchanged, from their authors' pages,
+and respect each mod's licence and the wishes of its author. Nothing of them is in this jar, and this mod
 downloads nothing.
 
 It is experimental and may crash or break worlds. Back up your worlds first.
@@ -33,7 +38,7 @@ needs that code too: without the ID, a server with these mods crashes.
 
 ## Requirements
 
-On the client and on the server:
+On the client and on the server, unless a row says otherwise:
 
 | Component | Version |
 | --- | --- |
@@ -42,14 +47,18 @@ On the client and on the server:
 | [Fabric Loader](https://fabricmc.net/use/) | 0.19.3 or newer (0.19.5 recommended) |
 | [Fabric API](https://modrinth.com/mod/fabric-api) | 0.116.14+1.21.1 or newer |
 | [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | 1.13.12+kotlin.2.4.0 or newer |
-| [GeckoLib for Fabric](https://modrinth.com/mod/geckolib) | only for Astral Dimension (tested with 4.9.3) |
+| [Nytheria Quests](https://www.curseforge.com/minecraft/mc-mods/nytheria-quests) | any version |
+| [Wayfarer's Welcome](https://www.curseforge.com/minecraft/mc-mods/wayfarers-welcome) | any version, client only |
+| [Ember's Questing](https://www.curseforge.com/minecraft/mc-mods/embers-questing) | 1.7.0 or newer (needed by Nytheria Quests) |
+| [GeckoLib for Fabric](https://modrinth.com/mod/geckolib) | 4.9.3 or newer (needed by Nytheria Quests and Astral Dimension) |
 
 ## Installation
 
 1. Install Fabric Loader for Minecraft 1.21.1.
 2. Put Fabric API, Fabric Language Kotlin and the `WayfarersCompat` jar into the `mods` folder.
-3. Put the NeoForge jars of all four mods into the same folder (all are needed, the game does not start with one missing), and GeckoLib for Fabric.
-4. Do the same on the server and on every client.
+3. Put the NeoForge jars of all four mods into the same folder (all are needed, the game does not start with one missing).
+4. Add Nytheria Quests, Ember's Questing and GeckoLib for Fabric.
+5. Do the same on the server and on every client. On every client, also add Wayfarer's Welcome.
 
 Tested versions: Cataclysm 3.33, Astral Dimension 3.0, Lionfish API 3.1, Curios 9.5.1.
 
@@ -86,7 +95,7 @@ Use JDK 21. The jar is written to `build/libs/`. Vendored code is described in [
 | Knit-Loader-Fabric | 0.1.0 | MIT | built by us | [loader/](loader) |
 | WayfarersCompat-Fabric-Mod-Compats | 1.0.0 | LGPL-2.1 | built by us | [compat/fabric-compats/](compat/fabric-compats) |
 | WayfarersCompat-NeoForge-Config-API | 8.1.0 | LGPL-2.1 | built by us | [compat/forge-config-api/](compat/forge-config-api) |
-| WayfarersRemap | 1.0.0+mc1.21.1 | LGPL-2.1 | built by us, parts based on Kilt | [remap/](remap) |
+| WayfarersRemap | 1.0.1+mc1.21.1 | LGPL-2.1 | built by us, parts based on Kilt | [remap/](remap) |
 | CursedMixinExtensions | 1.1.0 | CC0-1.0 | built by us, unchanged source | [vendor/CursedMixinExtensions/](vendor/CursedMixinExtensions) |
 | mixinsquared-fabric | 0.3.3 | MIT | official download | https://github.com/Bawnorton/MixinSquared |
 | mixinsquared-fabric (inside Knit-Loader-Fabric) | 0.3.3 | MIT | official download | https://github.com/Bawnorton/MixinSquared |
