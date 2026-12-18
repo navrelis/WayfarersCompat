@@ -7,12 +7,7 @@ Wayfarer's Compat is a fork of [Kilt](https://github.com/KiltMC/Kilt) by BluSpri
 for it. This fork is maintained separately: report problems on [our issue page](https://github.com/navrelis/WayfarersCompat/issues),
 not to Kilt and not to the authors of the four mods.
 
-Wayfarer's Compat is a Fabric mod for Minecraft 1.21.1. It runs four NeoForge mods on Fabric:
-
-- [L_Ender's Cataclysm](https://www.curseforge.com/minecraft/mc-mods/lendercataclysm)
-- [Astral Dimension](https://www.curseforge.com/minecraft/mc-mods/astral-dimension)
-- [Lionfish API](https://www.curseforge.com/minecraft/mc-mods/lionfish-api)
-- [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios)
+Wayfarer's Compat is a Fabric mod for Minecraft 1.21.1. It runs four NeoForge mods on Fabric.
 
 It accepts them in any version. A version that was not tested gets one warning in the log and is loaded. Every other
 NeoForge mod is ignored and not loaded. No other mod or modpack is needed besides the requirements below.
